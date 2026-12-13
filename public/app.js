@@ -267,6 +267,74 @@ const typeIcons = {
   Buio: "moon",
   Folletto: "sparkles",
 };
+const photos = new Map();
+const photo = (id, cls) => photos.has(id)
+  ? `<img class="portrait ${cls}" loading="${cls === "hero" ? "eager" : "lazy"}" alt="${species(id).name}" src="${photos.get(id)}">`
+  : "";
+const photoDB = new Promise((resolve, reject) => {
+  const request = indexedDB.open("porcemons-art", 1);
+  request.onupgradeneeded = () => request.result.createObjectStore("images");
+  request.onerror = () => reject(request.error);
+  request.onsuccess = () => {
+    const db = request.result;
+    const cursor = db.transaction("images").objectStore("images").openCursor();
+    cursor.onerror = () => reject(cursor.error);
+    cursor.onsuccess = () => {
+      const row = cursor.result;
+      if (!row) {
+        resolve(db);
+        if (photos.size) render();
+        return;
+      }
+      photos.set(row.key, URL.createObjectURL(row.value));
+      row.continue();
+    };
+  };
+});
+photoDB.catch(() => {});
+async function savePhoto(id, file) {
+  const db = await photoDB;
+  let blob;
+  if (file) {
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw Error();
+    const bitmap = await createImageBitmap(file);
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", .9));
+    if (!blob) throw Error();
+  }
+  await new Promise((resolve,reject) => {
+    const tx = db.transaction("images","readwrite");
+    const store = tx.objectStore("images");
+    if (blob) store.put(blob,id);
+    else store.delete(id);
+    tx.oncomplete = resolve;
+    tx.onabort = reject;
+  });
+  if (photos.has(id)) URL.revokeObjectURL(photos.get(id));
+  if (blob) photos.set(id, URL.createObjectURL(blob));
+  else photos.delete(id);
+}
+document.addEventListener("change", async ({target}) => {
+  if (!target.matches(".artFile")) return;
+  const files = Array.from(target.files);
+  let count = 0;
+  for (const file of files) {
+    const id = Number(target.dataset.id || file.name.match(/^#?(\d+)\./)?.[1]);
+    if (!species(id)) continue;
+    try { await savePhoto(id,file); count++; } catch {}
+  }
+  render();
+  toast(`Foto salvate su questo dispositivo · ${count}/${files.length}`);
+});
+function picker(id) {
+  return `<label class="photoButton">${id ? photos.has(id) ? "Cambia foto" : "Aggiungi foto" : "Importa foto numerate"}<input class="artFile" type="file" accept="image/png,image/jpeg,image/webp" ${id ? 'data-id="'+id+'"' : 'multiple'}></label>`;
+}
+
 function arena(r) {
   const s = r.state;
   if (s.phase === "lobby") return lobby(r);
@@ -288,7 +356,7 @@ function arena(r) {
    .filter((l) => l.win === i)
    .map(
      (l) =>
-       `<div class="pick">${species(l.id).name} <b>${l.price} cr</b></div>`,
+       `<div class="pick">${photo(l.id,"mini")}<span>${species(l.id).name}</span> <b>${l.price} cr</b></div>`,
    )
    .join("")}${ended ? "<h2>" + s.scores[i] + " pt</h2>" : ""}</section>`;
   return `<div class="title"><h3>${practice ? "Allenamento" : s.mode} / ${ended ? "Risultato" : "Turno " + (s.log.length + 1)}</h3>${button(icon("history") + "Cronologia", "log", "outline")}</div>
@@ -301,7 +369,7 @@ function arena(r) {
  ${practice ? button("Rigioca", "practice", "primary") : button("Rivincita " + s.again.length + "/" + s.size, "again", "primary", s.again.includes(data.me.id))}`
      : `
  <div class="eyebrow team${s.turn}">${mine ? "TOCCA A TE" : "TOCCA A " + user(s.active).nick.toUpperCase()} <span id="clock"></span></div>
- <div class="badge">${icon(typeIcons[p.types[0]])}</div>
+ ${photo(p.id,"hero") || `<div class="badge">${icon(typeIcons[p.types[0]])}</div>`}
  <small>#${p.id}　·　GEN ${p.gen}　·　${p.category}</small><h2>${p.name}</h2><p>${p.types.join(" / ")}</p>
  <p>${s.bid ? names(1 - s.turn) + " offre " + s.bid + " cr" : "Base d’asta 1 cr"}</p>
  ${
@@ -334,7 +402,7 @@ function render() {
     page === "Amici"
       ? social()
       : page === "Pokédex"
-        ? '<h1>Pokédex</h1><input type="search" placeholder="Nome, numero o tipo" id="search"><div id="list"></div>'
+        ? `<h1>Pokédex</h1><p>Le foto restano in questo browser. Per importarne più di una usa il numero Pokédex come nome del file, ad esempio 025.png.</p>${picker()}<input type="search" placeholder="Nome, numero o tipo" id="search"><div id="list"></div>`
         : r
           ? arena(r)
           : home();
@@ -355,7 +423,7 @@ function search(q) {
     )
     .map(
       (p) =>
-        `<div class="box"><small>#${p.id} · ${p.category}</small><h3>${p.name}</h3>${p.types.join(" / ")}</div>`,
+        `<div class="box"><small>#${p.id} · ${p.category}</small>${photo(p.id,"dex")}<h3>${p.name}</h3>${p.types.join(" / ")}<div class="photoTools">${picker(p.id)}${photos.has(p.id)?button("Rimuovi","removePhoto:"+p.id):""}</div></div>`,
     )
     .join("");
 }
@@ -413,6 +481,10 @@ document.onclick = async (e) => {
         code = v;
         practice = null;
         return render();
+      case "removePhoto":
+        await savePhoto(+v,null);
+        render();
+        return;
       case "rules":
         return rules();
       case "mode":
