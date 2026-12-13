@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asta Club • Guada vs Ricky</title>
+<link rel="stylesheet" href="style.css">
+<header><strong><span>⚡</span> ASTA CLUB</strong><nav><button onclick="catalog()">Pokédex</button><button onclick="historyView()">Cronologia</button><button class="gold" onclick="setup()">Nuova asta</button></nav></header>
+<main>
+<div class="bar"><span id="round"></span><div><button id="undo" onclick="undo()">↶ Annulla</button> <button id="end" onclick="finish()">Termina asta</button></div></div>
+<div id="board"></div>
+<footer>Guada & Ricky　 /　 Dati da <a href="https://pokeapi.co/">PokéAPI</a>　 /　 <span id="save"></span></footer>
+</main>
+<dialog><button class="close" onclick="modal.close()" aria-label="Chiudi">×</button><section></section></dialog>
+<script src="dex.js"></script>
+<script src="game.js"></script>
+</html>
