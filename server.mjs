@@ -7,22 +7,32 @@ import { readFileSync } from "node:fs";
 import { randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { ensure, catalog, fresh, finish, seat, deal, move } from "./engine.mjs";
+const hosted = process.env.VERCEL === "1";
 const {
-  SUPABASE_URL: url,
-  SUPABASE_PUBLISHABLE_KEY: key,
-  DATABASE_URL,
+  SUPABASE_URL: url = hosted ? "https://kuichaanmmrebtmcduhi.supabase.co" : undefined,
+  SUPABASE_PUBLISHABLE_KEY: key = hosted ? "sb_publishable_hFqcxlOylTrHjqMtw811LA_RTUAtj81" : undefined,
+  DATABASE_URL: connectionString,
+  SUPABASE_DB_PASSWORD: password,
   PORT = 3000,
 } = process.env;
+const database = connectionString ? { connectionString } : hosted && password ? {
+  host: "aws-1-eu-west-1.pooler.supabase.com",
+  port: 5432,
+  user: "postgres.kuichaanmmrebtmcduhi",
+  database: "postgres",
+  password,
+  ssl: { rejectUnauthorized: true }
+} : null;
 const cloud = !!url;
-if (cloud !== Boolean(key) || (DATABASE_URL && !cloud) ||
-    (process.env.NODE_ENV === "production" && !(cloud && DATABASE_URL)))
+if (cloud !== Boolean(key) || (database && !cloud) ||
+    ((hosted || process.env.NODE_ENV === "production") && !(cloud && database)))
   throw Error("Configurazione Supabase incompleta");
 if (cloud && (!key.startsWith("sb_publishable_") || new URL(url).protocol !== "https:"))
   throw Error("Usa una chiave pubblicabile e un URL HTTPS");
-const db = DATABASE_URL
-  ? new pg.Pool({ connectionString: DATABASE_URL, max: 5 })
+const db = database
+  ? new pg.Pool({ ...database, max: 2, connectionTimeoutMillis: 10000 })
   : new PGlite(process.env.TEST_DB ? "memory://" : cloud ? ".data-auth/" + new URL(url).hostname : ".data");
-if (!DATABASE_URL) await db.exec(readFileSync("schema.sql", "utf8"));
+if (!database) await db.exec(readFileSync("schema.sql", "utf8"));
 if (!cloud)
   await db.exec(`
 create table if not exists local_users(id uuid primary key,email text unique,hash bytea);
@@ -47,7 +57,7 @@ app.get("/auth.js", (_, r) =>
     root: ".",
   }),
 );
-app.get("/config", (_, r) => r.json({ url, key, catalog, localStorageOnly: !DATABASE_URL }));
+app.get("/config", (_, r) => r.json({ url, key, catalog, localStorageOnly: !database }));
 if (!cloud)
   app.post(
     "/local",
@@ -356,6 +366,7 @@ app.use((err, req, res, next) => {
           : "Operazione non riuscita",
     });
 });
-app.listen(PORT, "0.0.0.0", () =>
-  console.log("PORCEMONS", PORT, DATABASE_URL ? "Supabase" : cloud ? "Supabase Auth + archivio locale" : "locale"),
+export default app;
+if (!hosted) app.listen(PORT, "0.0.0.0", () =>
+  console.log("PORCEMONS", PORT, database ? "Supabase" : cloud ? "Supabase Auth + archivio locale" : "locale"),
 );
