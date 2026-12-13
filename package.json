@@ -1,0 +1,32 @@
+{
+  "name": "game",
+  "version": "1.0.0",
+  "description": "Asta Club multiplayer",
+  "main": "server.mjs",
+  "scripts": {
+    "test": "node --test tests.mjs",
+    "start": "node --env-file-if-exists=.env server.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MichTru/pokemon.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/MichTru/pokemon/issues"
+  },
+  "homepage": "https://github.com/MichTru/pokemon#readme",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "@supabase/supabase-js": "^2.120.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "lucide-static": "^1.91.0",
+    "pg": "^8.23.1"
+  }
+}
