@@ -24,4 +24,4 @@ for r in species:
     category='Misterioso' if int(r['is_mythical']) else 'Leggendario' if int(r['is_legendary']) else 'Finale' if not evolves else 'Intermedio' if r['evolves_from_species_id'] else 'Base'
     dex[i]=dict(name=names[i],gen=int(r['generation_id']),types=types[p],category=category,stats=[stats[p][j] for j in range(1,7)])
 assert len(dex)==1025
-Path('dex.js').write_text('const dex = '+json.dumps(dex,ensure_ascii=False)+';\n')
+Path('dex.js').write_text('export const dex = '+json.dumps(dex,ensure_ascii=False)+';\n')

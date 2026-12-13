@@ -1,8 +1,6 @@
-import { readFileSync } from "node:fs";
 import { randomInt } from "node:crypto";
-export const dex = JSON.parse(
-  readFileSync("dex.js", "utf8").trim().slice(12, -1),
-);
+import { dex } from "./dex.js";
+export { dex };
 export const catalog = Object.entries(dex).map(([id, { stats, ...info }]) => ({
   id: +id,
   ...info,

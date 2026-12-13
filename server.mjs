@@ -46,6 +46,16 @@ const auth =
 const query = async (sql, ...args) => (await db.query(sql, args)).rows;
 const one = async (...args) => (await query(...args))[0];
 const app = express();
+app.get("/health", async (_, res) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    await query("select 1 from club_profiles, club_edges, club_rooms limit 0");
+    res.json({ ok: true, species: catalog.length, storage: database ? "postgres" : "local" });
+  } catch (error) {
+    console.error("Database readiness", error.code);
+    res.status(503).json({ ok: false });
+  }
+});
 app.use(express.json({ limit: "64kb" }));
 app.use(express.static("public"));
 app.use("/fonts", express.static("node_modules/@fontsource"));
