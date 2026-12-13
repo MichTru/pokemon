@@ -14,18 +14,17 @@ const {
   PORT = 3000,
 } = process.env;
 const cloud = !!url;
-if (
-  (url || key || DATABASE_URL || process.env.NODE_ENV === "production") &&
-  !(url && key && DATABASE_URL)
-)
+if (cloud !== Boolean(key) || (DATABASE_URL && !cloud) ||
+    (process.env.NODE_ENV === "production" && !(cloud && DATABASE_URL)))
   throw Error("Configurazione Supabase incompleta");
-const db = cloud
+if (cloud && (!key.startsWith("sb_publishable_") || new URL(url).protocol !== "https:"))
+  throw Error("Usa una chiave pubblicabile e un URL HTTPS");
+const db = DATABASE_URL
   ? new pg.Pool({ connectionString: DATABASE_URL, max: 5 })
-  : new PGlite(process.env.TEST_DB ? "memory://" : ".data");
+  : new PGlite(process.env.TEST_DB ? "memory://" : cloud ? ".data-auth/" + new URL(url).hostname : ".data");
+if (!DATABASE_URL) await db.exec(readFileSync("schema.sql", "utf8"));
 if (!cloud)
-  await db.exec(
-    readFileSync("schema.sql", "utf8") +
-      `
+  await db.exec(`
 create table if not exists local_users(id uuid primary key,email text unique,hash bytea);
 create table if not exists local_sessions(token text primary key,id uuid,expires timestamptz);`,
   );
@@ -48,7 +47,7 @@ app.get("/auth.js", (_, r) =>
     root: ".",
   }),
 );
-app.get("/config", (_, r) => r.json({ url, key, catalog }));
+app.get("/config", (_, r) => r.json({ url, key, catalog, localStorageOnly: !DATABASE_URL }));
 if (!cloud)
   app.post(
     "/local",
@@ -358,5 +357,5 @@ app.use((err, req, res, next) => {
     });
 });
 app.listen(PORT, "0.0.0.0", () =>
-  console.log("PORCEMONS", PORT, cloud ? "Supabase" : "locale"),
+  console.log("PORCEMONS", PORT, DATABASE_URL ? "Supabase" : cloud ? "Supabase Auth + archivio locale" : "locale"),
 );

@@ -19,3 +19,7 @@ Il client aggiorna la partita ogni 1,8 secondi. Il server considera scaduta un�
 `npm test` usa un database volatile separato. Copre amicizie, turni, offerte, punteggi, rivincite e catalogo senza duplicati. I dati provengono dai [CSV PokéAPI](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv) per le specie 1–1025 nelle forme predefinite. Per rigenerarli usa `python3 build.py percorso/data/v2/csv`. La modalità classica considera finali anche le specie senza evoluzioni. La modalità completa estrae uniformemente da tutto il catalogo.
 
 Con server locale attivo, Chromium e Playwright per Python, `python3 duel.py` verifica il flusso su due browser e crea due account usa e getta. Non eseguirlo in produzione.
+
+## Anteprima con Supabase Auth
+
+In sviluppo, con SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY (formato sb_publishable_) nel file .env e senza DATABASE_URL, gli account sono gestiti da Supabase. Il server conserva profili, amicizie e stanze in .data-auth separatamente per progetto. Inserire l’origine HTTPS dell’anteprima con slash finale in Authentication → URL Configuration → Redirect URLs. La conferma email richiede un indirizzo valido. Le partite locali non sono migrate automaticamente. In produzione DATABASE_URL rimane obbligatoria.

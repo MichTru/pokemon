@@ -1,6 +1,6 @@
 const $ = (q) => document.querySelector(q),
   modal = $("dialog");
-const { url, key, catalog } = await (await fetch("/config")).json();
+const { url, key, catalog, localStorageOnly } = await (await fetch("/config")).json();
 const auth = url && supabase.createClient(url, key).auth;
 let token = auth
   ? (await auth.getSession()).data.session?.access_token
@@ -99,7 +99,7 @@ function login(signup = false) {
   popup(
     signup ? "Crea account" : "Accedi",
     `
- ${url ? "" : '<p class="notice">Server di prova locale · Usa credenziali di test.</p>'}
+ ${url ? (localStorageOnly ? '<p class="notice">Account Supabase · Profili e partite salvati sul server di anteprima.</p>' : "") : '<p class="notice">Server di prova locale · Usa credenziali di test.</p>'}
  <form id="${signup ? "signup" : "login"}"><label>Email<input type="email" name="email" required autocomplete="email"></label>
  <label>Password<input type="password" name="password" minlength="8" required autocomplete="${signup ? "new" : "current"}-password" placeholder="Almeno 8 caratteri"></label>
  <button class="primary">${signup ? "Registrati" : "Accedi"}</button></form>
@@ -143,7 +143,7 @@ document.onsubmit = async (e) => {
     const signup = form.id === "signup";
     if (auth) {
       const { data: result, error } =
-        await auth[signup ? "signUp" : "signInWithPassword"](fields);
+        await auth[signup ? "signUp" : "signInWithPassword"](signup ? { ...fields, options: { emailRedirectTo: location.origin + "/" } } : fields);
       if (error) throw error;
       if (!result.session) {
         login();
