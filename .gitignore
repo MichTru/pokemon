@@ -2,6 +2,3 @@ node_modules/
 .env*
 .data/
 .data-auth/
-/public/icons.svg
-/public/auth.js
-/public/fonts/

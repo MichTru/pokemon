@@ -11,3 +11,8 @@ for (const [file, source] of Object.entries(assets)) {
   mkdirSync(dirname('public/' + file), {recursive:true});
   copyFileSync('node_modules/' + source, 'public/' + file);
 }
+import { readFileSync, writeFileSync } from 'node:fs';
+const ui = readFileSync('public/app.js', 'utf8');
+const sprite = readFileSync('public/icons.svg', 'utf8');
+writeFileSync('public/icons.svg', sprite.replace(/<symbol id="([^"]+)"[\s\S]*?<\/symbol>/g,
+  (symbol, id) => ui.includes('"'+id+'"') || ui.includes("'"+id+"'") ? symbol : '').replace(/\n\s*\n/g,'\n'));
