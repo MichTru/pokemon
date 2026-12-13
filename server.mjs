@@ -68,13 +68,21 @@ const auth =
   }).auth;
 const query = async (sql, ...args) => (await db.query(sql, args)).rows;
 const one = async (...args) => (await query(...args))[0];
+import {initializeCatalog,sharedCatalog} from "./catalog.mjs";
+let ready;
+async function loadCatalog(){
+  ready ??= initializeCatalog(db).catch(e=>{ready=null;throw e});
+  await ready;
+  return sharedCatalog(db);
+}
 const app = express();
 if (hosted) app.set("trust proxy", 1);
 app.get("/health", async (_, res) => {
   res.set("Cache-Control", "no-store");
   try {
     await query("select 1 from club_profiles, club_edges, club_rooms limit 0");
-    res.json({ ok: true, species: catalog.length, storage: database ? "postgres" : "local" });
+    const items=await loadCatalog();
+    res.json({ ok: true, species: items.length, photos: items.filter(p=>p.photo).length, storage: database ? "postgres" : "local" });
   } catch (error) {
     console.error("Database readiness", error.code);
     res.status(503).json({ ok: false });
@@ -92,7 +100,20 @@ app.get("/auth.js", (_, r) =>
     root: ".",
   }),
 );
-app.get("/config", (_, r) => r.json({ url, key, catalog, localStorageOnly: !database }));
+app.get("/config", async (_, r) => {
+  r.set("Cache-Control","no-store");
+  let items;
+  try { items=await loadCatalog(); }
+  catch(e){ console.error("Catalog",e.code); items=catalog; }
+  r.json({ url, key, catalog:items, localStorageOnly: !database });
+});
+app.get("/art/:id",async(req,res)=>{
+  const id=Number(req.params.id);
+  if(!Number.isInteger(id)||!catalog[id-1])return res.sendStatus(404);
+  const row=await one("SELECT photo FROM porcemons.species WHERE id=$1",id);
+  if(!row?.photo)return res.sendStatus(404);
+  res.set("Cache-Control","public, max-age=86400").type("image/webp").send(Buffer.from(row.photo));
+});
 if (!cloud)
   app.post(
     "/local",

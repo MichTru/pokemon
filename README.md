@@ -27,3 +27,7 @@ In sviluppo, con SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY (formato sb_publishable
 ## Vercel
 
 Importa MichTru/pokemon come Express con root predefinita e variabili di sistema Vercel abilitate. Per il progetto Supabase pokemon già configurato, salva SUPABASE_DB_PASSWORD come variabile sensibile in Production con la password originale del database. Host e utente del session pooler sono configurati in server.mjs. L'URL e la chiave pubblicabile sono pubblici. Per un progetto diverso sovrascrivi SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY e DATABASE_URL. Dopo il deploy aggiorna Site URL e Redirect URLs di Supabase Auth con il dominio di produzione.
+
+## Catalogo condiviso
+
+La tabella porcemons.species contiene i dati pubblici e le foto opzionali. Per importare immagini fornite dal titolare, convertile in WebP (massimo 512 KiB per file) e usa il numero nazionale o il nome come nome del file. Con DATABASE_URL impostata in un ambiente amministrativo sicuro, esegui `node import-art.mjs cartella`. I giocatori vedono le modifiche al successivo caricamento. Le immagini locali della versione precedente non vengono raccolte.

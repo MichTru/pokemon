@@ -663,8 +663,3 @@ dialog #toast:not(:empty) {
 .portrait.dex{width:100%;height:145px;margin:12px auto}
 .portrait.mini{width:38px;height:38px;flex:none}
 .pick span{flex:1}
-.photoTools{display:flex;align-items:center;flex-wrap:wrap;margin-top:12px;gap:8px}
-.photoButton,.photoTools button{display:inline-flex;position:relative;font-size:13px;font-weight:bold;color:var(--mint);padding:10px;border:1px solid var(--edge);border-radius:10px;overflow:hidden}
-.photoTools button{color:var(--dim)}
-.photoButton:focus-within{outline:2px solid var(--mint)}
-input.artFile{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0}

@@ -111,3 +111,22 @@ test("amicizie e partite con account separati", async (t) => {
     assert.deepEqual(r.state.coins, [100, 100]);
   }
 });
+
+test('catalogo condiviso, foto opzionale e riavvio',async()=>{
+ const {PGlite}=await import('@electric-sql/pglite')
+ const {initializeCatalog,sharedCatalog}=await import('./catalog.mjs')
+ const db=new PGlite()
+ try{
+  await initializeCatalog(db)
+  const before=await sharedCatalog(db)
+  assert.equal(before.length,1025)
+  assert.equal(before[0].photo,undefined)
+  await db.query('UPDATE porcemons.species SET photo=$1,revision=1 WHERE id=25',[Buffer.from('fixture')])
+  await initializeCatalog(db)
+  for(const client of [1,2]){
+   const items=await sharedCatalog(db)
+   assert.equal(items[24].photo,'/art/25?v=1')
+   assert.equal(items[24].stats,undefined)
+  }
+ }finally{await db.close()}
+})
