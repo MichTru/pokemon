@@ -1,4 +1,4 @@
-# Asta Club
+# PORCEMONS
 
 Gioco d’asta per due o quattro account, più allenamento individuale contro CPU. Richiede Node 24. Avvio con `npm ci` e `npm start`, poi aprire http://localhost:3000. I file in legacy conservano la versione manuale e non vengono serviti.
 

@@ -185,7 +185,7 @@ function header() {
       data.rooms.filter((r) => r.invites.includes(data.me.id)).length
     : 0;
   $("header").innerHTML =
-    `<div class="wrap line"><button class="logo" data-action="nav:Arena"><i>${icon("zap")}</i>ASTA<span>CLUB</span></button>
+    `<div class="wrap line"><button class="logo" data-action="nav:Arena"><i>${icon("zap")}</i>PORCE<span>MONS</span></button>
  <nav>${["Arena", "Amici", "Pokédex"].map((p, i) => button(icon(["swords", "users", "book-open"][i]) + p + (i === 1 && count ? " • " + count : ""), "nav:" + p, page === p ? "on" : "")).join("")}</nav>
  <div class="line account">${data.me ? button(person(data.me.id) + icon("chevron-down"), "profile") : button("Accedi", "auth:0") + button("Registrati", "auth:1", "primary")}</div></div>`;
 }
@@ -206,7 +206,7 @@ function home() {
    .join("")}</div>
  <div class="training line"><div class="bot">${icon("bot")}</div><div><h3>Allenamento</h3><p>Affronta il computer senza limiti di tempo.</p></div>${button("Gioca ora" + icon("arrow-right"), "practice", "outline")}</div>
  ${rooms.length ? "<h2>Le tue partite</h2>" + rooms.map((r) => `<div class="box line">${icon("swords")} ${r.state.size / 2}vs${r.state.size / 2} · ${r.state.mode} <p>${r.members.map((id) => user(id).nick).join(", ")}</p>${button(r.state.phase === "end" ? "Risultati" : "Riprendi", "room:" + r.code, "outline")}</div>`).join("") : ""}
- <footer>ASTA CLUB　 /　 100 CREDITI　 ·　 6 POSTI　 ·　 1.025 SPECIE</footer>`;
+ <footer>PORCEMONS　 /　 100 CREDITI　 ·　 6 POSTI　 ·　 1.025 SPECIE</footer>`;
 }
 function social() {
   if (!data.me)
@@ -540,7 +540,7 @@ async function shareResult(r) {
     ctx.fillStyle = color;
     ctx.fillText(label, x, y, max);
   };
-  text("ASTA CLUB", 540, 125, "#69f8d3", "80px Barlow");
+  text("PORCEMONS", 540, 125, "#69f8d3", "80px Barlow");
   text(
     practice
       ? "ALLENAMENTO"
@@ -577,7 +577,7 @@ async function shareResult(r) {
     "54px Barlow",
   );
   const blob = await new Promise((resolve) => canvas.toBlob(resolve));
-  const file = new File([blob], "asta-club.png", { type: "image/png" });
+  const file = new File([blob], "porcemons.png", { type: "image/png" });
   if (navigator.canShare?.({ files: [file] }))
     return navigator.share({ files: [file] });
   const a = document.createElement("a");

@@ -358,5 +358,5 @@ app.use((err, req, res, next) => {
     });
 });
 app.listen(PORT, "0.0.0.0", () =>
-  console.log("Asta Club", PORT, cloud ? "Supabase" : "locale"),
+  console.log("PORCEMONS", PORT, cloud ? "Supabase" : "locale"),
 );
